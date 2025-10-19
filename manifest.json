@@ -36,6 +36,15 @@
       ],
       "css": ["popup.css", "contentStyle.css"],
       "run_at": "document_idle"
-    }
-  ]
+    }],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "popup.css"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ]
 }
