@@ -1,29 +1,37 @@
 {
-    "manifest_version": 3,
-    "name": "Viable",
-    "version": "1.0.0",
-    "description": "Helps students apply for visa",
-    "permissions": [
-        "storage",
-        "activeTab",
-        "scripting"
-    ],
-    "host_permissions": [
-        "https://www.canada.ca/en/immigration-refugees-citizenship/*",
+  "manifest_version": 3,
+  "name": "Visable - Canadian Student Visa Assistant",
+  "version": "1.0.0",
+  "description": "Assists students with Canadian student visa applications through translation, guidance, and autofill features",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.canada.ca/*",
+    "https://*.cic.gc.ca/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
         "https://*.canada.ca/*",
-        "https://*.cic.gc.ca/*",
-        "https://*.ircc.canada.ca/*"
-    ],
-    "content_scripts": [
-      {
-        "matches": [
-            "https://www.canada.ca/en/immigration-refugees-citizenship/*",
-            "https://*.canada.ca/*",
-            "https://*.cic.gc.ca/*",
-            "https://*.ircc.canada.ca/*"
-        ],
-        "js": ["content.js"],
-        "run_at": "document_idle"
-      }
-    ]
+        "https://*.cic.gc.ca/*"
+      ],
+      "js": [
+        "constants.js",
+        "api.js",
+        "popup.js",
+        "content.js"
+      ],
+      "css": ["popup.css"],
+      "run_at": "document_idle"
+    }
+  ]
 }

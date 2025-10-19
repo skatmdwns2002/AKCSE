@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRCC Helper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🇨🇦 IRCC Helper</h1>
+      <p class="subtitle">캐나다 학생 비자 신청 도우미</p>
+    </header>
+
+    <!-- Main On/Off Toggle -->
+    <div class="main-toggle">
+      <label class="toggle-container">
+        <input type="checkbox" id="mainToggle" checked>
+        <span class="toggle-slider"></span>
+        <span class="toggle-label">Extension Enabled</span>
+      </label>
+    </div>
+
+    <div id="settingsContent">
+      <!-- API Configuration -->
+      <section class="section">
+        <h3>API Configuration</h3>
+        <div class="input-group">
+          <label for="apiKey">Google Gemini API Key:</label>
+          <input type="password" id="apiKey" placeholder="Enter your API key">
+          <button id="saveApiKey" class="btn btn-primary">Save</button>
+        </div>
+        <p class="info-text">Get your free API key at: <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></p>
+      </section>
+
+      <!-- Feature Toggles -->
+      <section class="section">
+        <h3>Features</h3>
+        <div class="feature-toggle">
+          <label class="toggle-container">
+            <input type="checkbox" id="translationToggle" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Translation (Korean ↔ English)</span>
+          </label>
+        </div>
+        <div class="feature-toggle">
+          <label class="toggle-container">
+            <input type="checkbox" id="descriptionToggle">
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Step-by-Step Descriptions</span>
+          </label>
+        </div>
+        <div class="feature-toggle">
+          <label class="toggle-container">
+            <input type="checkbox" id="autofillToggle" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Auto-fill Personal Info</span>
+          </label>
+        </div>
+        <div class="feature-toggle">
+          <label class="toggle-container">
+            <input type="checkbox" id="countryHighlightToggle" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Highlight Korea in Dropdowns</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Personal Information -->
+      <section class="section">
+        <h3>Personal Information</h3>
+        <div class="input-group">
+          <label for="firstName">First Name (Given Name):</label>
+          <input type="text" id="firstName" placeholder="First name">
+        </div>
+        <div class="input-group">
+          <label for="middleName">Middle Name (Optional):</label>
+          <input type="text" id="middleName" placeholder="Middle name">
+        </div>
+        <div class="input-group">
+          <label for="lastName">Last Name (Family Name):</label>
+          <input type="text" id="lastName" placeholder="Last name">
+        </div>
+        <div class="input-group">
+          <label for="dateOfBirth">Date of Birth:</label>
+          <input type="date" id="dateOfBirth">
+        </div>
+        <div class="input-group">
+          <label for="email">Email:</label>
+          <input type="email" id="email" placeholder="your.email@example.com">
+        </div>
+        <div class="input-group">
+          <label for="phone">Phone Number:</label>
+          <input type="tel" id="phone" placeholder="+82-10-xxxx-xxxx">
+        </div>
+        <div class="input-group">
+          <label for="address">Address:</label>
+          <textarea id="address" rows="3" placeholder="Full address"></textarea>
+        </div>
+        <div class="input-group">
+          <label for="city">City:</label>
+          <input type="text" id="city" placeholder="City">
+        </div>
+        <div class="input-group">
+          <label for="postalCode">Postal/Zip Code:</label>
+          <input type="text" id="postalCode" placeholder="Postal code">
+        </div>
+        <button id="savePersonalInfo" class="btn btn-primary">Save Personal Info</button>
+      </section>
+
+      <!-- Quick Links -->
+      <section class="section">
+        <h3>Quick Links</h3>
+        <button id="dliPortalBtn" class="btn btn-secondary">
+          🎓 DLI Portal
+        </button>
+        <button id="irccMainBtn" class="btn btn-secondary">
+          📋 IRCC Main Portal
+        </button>
+      </section>
+
+      <!-- Status -->
+      <div id="statusMessage" class="status-message"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
