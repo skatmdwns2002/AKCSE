@@ -1,30 +1,35 @@
-// ============= description.js =============
-class PageDescriber {
+class FieldDescriber {
   constructor(geminiAPI) {
     this.api = geminiAPI;
   }
 
-  async describeCurrentPage() {
-    const pageContent = {
-      title: document.title,
-      url: window.location.href,
-      text: document.body.innerText.substring(0, 2000) // Limit for API
-    };
+  async describeField(fieldElement) {
+    const label = fieldElement.getAttribute('aria-label') || 
+                  fieldElement.placeholder || 
+                  this.getNearbyLabel(fieldElement) ||
+                  fieldElement.name ||
+                  'Form field';
 
-    const prompt = `Summarize this page for someone unfamiliar with it. This is a study permit application page.
-    
-Title: ${pageContent.title}
-URL: ${pageContent.url}
-Content: ${pageContent.text}
+    const prompt = `For a Canadian study permit application form, explain what this field asks for in simple, clear language (1-2 sentences):
 
-Provide a brief, clear explanation of what this page is for and what information is needed.`;
+Field: ${label}
+
+Be concise and helpful for someone unfamiliar with Canadian immigration.`;
 
     return await this.api.request(prompt);
   }
 
-  async describeElement(element) {
-    const text = element.innerText || element.textContent;
-    const prompt = `Explain in simple terms what this form field/section is asking for:\n\n${text}`;
-    return await this.api.request(prompt);
+  getNearbyLabel(field) {
+    // Find associated label element
+    const label = document.querySelector(`label[for="${field.id}"]`);
+    if (label) return label.innerText;
+    
+    // Check parent for label text
+    const parent = field.closest('div, fieldset');
+    if (parent) {
+      const parentLabel = parent.querySelector('label');
+      if (parentLabel) return parentLabel.innerText;
+    }
+    return null;
   }
 }

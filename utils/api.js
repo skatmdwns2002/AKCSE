@@ -1,5 +1,3 @@
-// ============= api.js =============
-// Centralized Gemini API handler
 class GeminiAPI {
   constructor(apiKey) {
     this.apiKey = apiKey;
@@ -25,4 +23,7 @@ class GeminiAPI {
     }
   }
 }
+
+
+
 
