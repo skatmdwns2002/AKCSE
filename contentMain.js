@@ -1,233 +1,186 @@
-// Main content script - Coordinates all features
+// ============================================
+// IRCC Helper - Description (Quick Tip) Enhanced Version
+// ============================================
 
-class IRCCHelper {
-  constructor() {
-    this.extensionEnabled = true;
-    this.handlers = {};
-  }
-
-  async initialize() {
-    console.log('🇨🇦 IRCC Helper: Initializing...');
-
-    // Check if extension is enabled
-    const settings = await chrome.storage.sync.get(['extensionEnabled']);
-    this.extensionEnabled = settings.extensionEnabled !== false;
-
-    if (!this.extensionEnabled) {
-      console.log('🇨🇦 IRCC Helper: Extension is disabled');
-      return;
-    }
-
-    // Store references to handlers
-    this.handlers = {
-      translator: typeof translatorHandler !== 'undefined' ? translatorHandler : null,
-      description: typeof descriptionHelper !== 'undefined' ? descriptionHelper : null,
-      countrySelector: typeof countrySelectorHandler !== 'undefined' ? countrySelectorHandler : null,
-      autofill: typeof autofillHandler !== 'undefined' ? autofillHandler : null
-    };
-
-    // Listen for messages from popup
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      this.handleMessage(message);
-      sendResponse({ success: true });
-    });
-
-    // Add welcome notification
-    this.showWelcomeNotification();
-
-    console.log('🇨🇦 IRCC Helper: Ready!');
-  }
-
-  handleMessage(message) {
-    switch (message.action) {
-      case 'toggleExtension':
-        this.toggleExtension(message.enabled);
-        break;
-      
-      case 'updateFeature':
-        this.updateFeature(message.feature, message.enabled);
-        break;
-      
-      case 'updatePersonalInfo':
-        if (this.handlers.autofill) {
-          this.handlers.autofill.updatePersonalInfo();
-        }
-        break;
-    }
-  }
-
-  toggleExtension(enabled) {
-    this.extensionEnabled = enabled;
-
-    if (enabled) {
-      // Re-initialize all handlers
-      Object.values(this.handlers).forEach(handler => {
-        if (handler && handler.initialize) {
-          handler.initialize();
-        }
-      });
-      
-      this.showNotification('Extension enabled', 'success');
-    } else {
-      // Disable all handlers
-      Object.values(this.handlers).forEach(handler => {
-        if (handler && handler.setEnabled) {
-          handler.setEnabled(false);
-        }
-      });
-      
-      this.showNotification('Extension disabled', 'info');
-    }
-  }
-
-  updateFeature(feature, enabled) {
-    const handlerMap = {
-      translationEnabled: 'translator',
-      descriptionEnabled: 'description',
-      autofillEnabled: 'autofill',
-      countryHighlightEnabled: 'countrySelector'
-    };
-
-    const handlerName = handlerMap[feature];
-    const handler = this.handlers[handlerName];
-
-    if (handler && handler.setEnabled) {
-      handler.setEnabled(enabled);
-      
-      const featureName = feature.replace('Enabled', '');
-      this.showNotification(
-        `${featureName.charAt(0).toUpperCase() + featureName.slice(1)} ${enabled ? 'enabled' : 'disabled'}`,
-        'success'
-      );
-    }
-  }
-
-  showWelcomeNotification() {
-    const notification = document.createElement('div');
-    notification.className = 'ircc-welcome-notification';
-    notification.style.cssText = `
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-      z-index: 999999;
-      max-width: 350px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      border-left: 4px solid #667eea;
-      animation: slideIn 0.3s ease-out;
-    `;
-
-    notification.innerHTML = `
-      <style>
-        @keyframes slideIn {
-          from {
-            transform: translateX(400px);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-      </style>
-      <button style="
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        background: none;
-        border: none;
-        font-size: 20px;
-        cursor: pointer;
-        color: #999;
-      ">×</button>
-      <div style="display: flex; align-items: center; margin-bottom: 12px;">
-        <span style="font-size: 32px; margin-right: 12px;">🇨🇦</span>
-        <div>
-          <h3 style="margin: 0; font-size: 16px; color: #333;">IRCC Helper Active</h3>
-          <p style="margin: 0; font-size: 12px; color: #666;">학생 비자 신청 도우미</p>
-        </div>
-      </div>
-      <p style="margin: 0; font-size: 13px; color: #555; line-height: 1.5;">
-        Your Canadian visa application assistant is ready to help! Features are active on this page.
-      </p>
-    `;
-
-    const closeBtn = notification.querySelector('button');
-    closeBtn.addEventListener('click', () => notification.remove());
-
-    document.body.appendChild(notification);
-
-    // Auto-remove after 5 seconds
-    setTimeout(() => {
-      if (notification.parentElement) {
-        notification.style.animation = 'slideIn 0.3s ease-out reverse';
-        setTimeout(() => notification.remove(), 300);
-      }
-    }, 5000);
-  }
-
-  showNotification(message, type = 'info') {
-    const colors = {
-      success: '#28a745',
-      error: '#dc3545',
-      info: '#667eea'
-    };
-
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: ${colors[type] || colors.info};
+// Quick Tip tooltip 생성 함수
+function createTooltip() {
+  let tooltip = document.getElementById('ircc-helper-tooltip');
+  if (!tooltip) {
+    tooltip = document.createElement('div');
+    tooltip.id = 'ircc-helper-tooltip';
+    tooltip.style.cssText = `
+      position: absolute;
+      background: rgba(102,126,234,0.95);
       color: white;
-      padding: 12px 20px;
+      padding: 12px 16px;
       border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      z-index: 999999;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      animation: slideUp 0.3s ease-out;
+      font-size: 13px;
+      max-width: 350px;
+      z-index: 99999;
+      display: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      pointer-events: none;
+      line-height: 1.5;
     `;
-
-    notification.innerHTML = `
-      <style>
-        @keyframes slideUp {
-          from {
-            transform: translateY(100px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-      </style>
-      ${message}
-    `;
-
-    document.body.appendChild(notification);
-
-    setTimeout(() => {
-      notification.style.animation = 'slideUp 0.3s ease-out reverse';
-      setTimeout(() => notification.remove(), 300);
-    }, 3000);
+    document.body.appendChild(tooltip);
   }
+  return tooltip;
 }
 
-// Initialize IRCC Helper
-const irccHelper = new IRCCHelper();
+// Quick Tip 문구 매칭 함수
+function simplifyIRCCInstruction(text) {
+  const lower = text.toLowerCase();
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    irccHelper.initialize();
+  if (lower.includes('first name') || lower.includes('given name')) {
+    return 'Enter your first name exactly as shown on your passport.';
+  }
+  if (lower.includes('last name') || lower.includes('surname') || lower.includes('family name')) {
+    return 'Enter your last name (family name) as shown on your passport.';
+  }
+  if (lower.includes('middle name')) {
+    return 'Enter your middle name (if any). Leave blank if none.';
+  }
+  if (lower.includes('date of birth')) {
+    return 'Use format: YYYY-MM-DD (Year-Month-Day).';
+  }
+  if (lower.includes('passport')) {
+    return 'Enter the passport or travel document number.';
+  }
+  if (lower.includes('email')) {
+    return 'Provide an email address you check regularly.';
+  }
+  if (lower.includes('phone') || lower.includes('telephone')) {
+    return 'Include your country code (e.g., +1 for Canada).';
+  }
+  if (lower.includes('address')) {
+    return 'Enter your full residential or mailing address.';
+  }
+  if (lower.includes('postal code') || lower.includes('zip')) {
+    return 'Enter the postal or ZIP code (e.g., A1A 1A1 for Canada).';
+  }
+  if (lower.includes('country')) {
+    return 'Select your country of citizenship or residence.';
+  }
+  if (lower.includes('city')) {
+    return 'Enter the city or town of your residence.';
+  }
+  if (lower.includes('province') || lower.includes('state')) {
+    return 'Enter your province, state, or region.';
+  }
+  if (lower.includes('school') || lower.includes('institution') || lower.includes('dli')) {
+    return 'Enter your school’s Designated Learning Institution (DLI) number.';
+  }
+  if (lower.includes('program of study')) {
+    return 'Enter your program or field of study.';
+  }
+  if (lower.includes('optional')) {
+    return 'This field is optional – you may skip it.';
+  }
+  if (lower.includes('required') || lower.includes('mandatory')) {
+    return 'This field is mandatory – you must fill it out.';
+  }
+
+  return null;
+}
+
+// Quick Tip 표시 함수
+function showTranslationTooltip(element, text) {
+  const tooltip = createTooltip();
+  const simplified = simplifyIRCCInstruction(text);
+  if (!simplified) return;
+
+  tooltip.innerHTML = `
+    <div style="font-weight:600; margin-bottom:6px; font-size:12px; opacity:0.9;">
+      💡 Quick Tip:
+    </div>
+    <div>${simplified}</div>
+  `;
+
+  const rect = element.getBoundingClientRect();
+  tooltip.style.left = `${rect.left + window.scrollX}px`;
+  tooltip.style.top = `${rect.bottom + window.scrollY + 8}px`;
+  tooltip.style.display = 'block';
+}
+
+// 툴팁 숨기기 함수
+function hideTooltip() {
+  const tooltip = document.getElementById('ircc-helper-tooltip');
+  if (tooltip) tooltip.style.display = 'none';
+}
+
+// 라벨 감지 이벤트 등록
+function addTranslationListeners() {
+  document.addEventListener('mouseover', (e) => {
+    const target = e.target;
+
+    if (
+      target.tagName === 'LABEL' ||
+      target.classList.contains('instruction') ||
+      target.classList.contains('help-text') ||
+      target.classList.contains('field-name') ||
+      target.classList.contains('wb-fieldflow-label') ||
+      target.classList.contains('form-label') ||
+      target.classList.contains('text-label')
+    ) {
+      const text = target.textContent.trim();
+      if (text.length > 3 && text.length < 500) {
+        showTranslationTooltip(target, text);
+      }
+    }
   });
-} else {
-  irccHelper.initialize();
+
+  document.addEventListener('mouseout', hideTooltip);
 }
 
-// Export for other scripts
-window.IRCCHelper = irccHelper;
+// 페이지 동적 변경 감시 (IRCC는 SPA 구조라서 필요)
+function observePageChanges() {
+  const observer = new MutationObserver(() => {
+    addTranslationListeners();
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
+// 초기 실행 함수
+function init() {
+  console.log('🍁 IRCC Helper Description Active');
+  addTranslationListeners();
+  observePageChanges();
+}
+
+// 페이지 로드 시 자동 실행
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+let hideTimeout;
+
+document.addEventListener('mouseout', (e) => {
+  const tooltip = document.getElementById('ircc-helper-tooltip');
+  if (!tooltip) return;
+
+  // 만약 툴팁이나 라벨로 다시 들어가면 숨기지 않음
+  if (e.relatedTarget && tooltip.contains(e.relatedTarget)) return;
+
+  // 딜레이 주고 천천히 사라지게
+  clearTimeout(hideTimeout);
+  hideTimeout = setTimeout(() => {
+    tooltip.style.opacity = '0';
+    setTimeout(() => {
+      tooltip.style.display = 'none';
+      tooltip.style.opacity = '1';
+    }, 250); // opacity 전환 후 완전히 제거
+  }, 500); // 마우스가 벗어나고 0.5초 후에 사라짐
+});
+
+// 툴팁 위로 마우스가 올라가면 사라지지 않게
+document.addEventListener('mouseover', (e) => {
+  const tooltip = document.getElementById('ircc-helper-tooltip');
+  if (!tooltip) return;
+
+  if (tooltip.contains(e.target)) {
+    clearTimeout(hideTimeout);
+  }
+});
