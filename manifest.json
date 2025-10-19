@@ -1,11 +1,29 @@
 {
     "manifest_version": 3,
-    "name": "IRCChelper",
+    "name": "Viable",
     "version": "1.0.0",
+    "description": "Helps students apply for visa",
+    "permissions": [
+        "storage",
+        "activeTab",
+        "scripting"
+    ],
+    "host_permissions": [
+        "https://www.canada.ca/en/immigration-refugees-citizenship/*",
+        "https://*.canada.ca/*",
+        "https://*.cic.gc.ca/*",
+        "https://*.ircc.canada.ca/*"
+    ],
     "content_scripts": [
       {
-        "matches": ["https://www.canada.ca/en/immigration-refugees-citizenship/*"],
-        "js": ["Content.js"]
+        "matches": [
+            "https://www.canada.ca/en/immigration-refugees-citizenship/*",
+            "https://*.canada.ca/*",
+            "https://*.cic.gc.ca/*",
+            "https://*.ircc.canada.ca/*"
+        ],
+        "js": ["content.js"],
+        "run_at": "document_idle"
       }
     ]
 }
