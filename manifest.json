@@ -10,6 +10,7 @@
     ],
     "host_permissions": [
         "https://www.canada.ca/en/immigration-refugees-citizenship/*",
+        "https://onlineservices-servicesenligne.cic.gc.ca/mycic/repPortal/pinFromCIC*",
         "https://*.canada.ca/*",
         "https://*.cic.gc.ca/*",
         "https://*.ircc.canada.ca/*"
@@ -22,7 +23,7 @@
             "https://*.cic.gc.ca/*",
             "https://*.ircc.canada.ca/*"
         ],
-        "js": ["content.js"],
+        "js": ["content/content.js", "utils/description.js", "utils/translator.js", "background.js"],
         "run_at": "document_idle"
       }
     ]
