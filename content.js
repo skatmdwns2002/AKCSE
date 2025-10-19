@@ -217,7 +217,7 @@ async function autoFillForm() {
   }
 }
 
-// Format date for IRCC (YYYY-MM-DD or DD/MM/YYYY depending on field)
+//Format date for IRCC (YYYY-MM-DD or DD/MM/YYYY depending on field)
 function formatDateForIRCC(dateString) {
   const date = new Date(dateString);
   const year = date.getFullYear();
@@ -554,8 +554,9 @@ function simplifyIRCCInstruction(text) {
   
   // Study fields
   if (lower.includes('designated learning institution') || lower.includes('dli')) {
-    return 'Enter your school's DLI number';
+    return 'Enter your school\'s DLI number';
   }
+
   if (lower.includes('program of study') || lower.includes('field of study')) {
     return 'Describe your program (e.g., Computer Science)';
   }
