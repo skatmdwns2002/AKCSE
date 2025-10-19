@@ -28,9 +28,13 @@
         "constants.js",
         "api.js",
         "popup.js",
-        "content.js"
+        "translator.js",
+        "descriptionHelper.js",
+        "countrySelector.js",
+        "autofill.js",
+        "contentMain.js"
       ],
-      "css": ["popup.css"],
+      "css": ["popup.css", "contentStyle.css"],
       "run_at": "document_idle"
     }
   ]
