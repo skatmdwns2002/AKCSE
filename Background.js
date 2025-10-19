@@ -6,7 +6,7 @@
 
 // === CONFIG ===
 const GEMINI_API_KEY = "AIzaSyARqODr8NOKRE2DREOeFYXwJS4n_ALIXMA";
-const MODEL = "gemini-1.5-flash-latest";
+const MODEL = "gemini-2.5-flash";
 
 // === Caching memory (will reset when extension reloads) ===
 const CACHE = {};
@@ -79,7 +79,9 @@ Question: "${questionText}"
 
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json",
+        'Authorization': `Bearer ${GEMINI_API_KEY}`
+     },
     body,
   });
 

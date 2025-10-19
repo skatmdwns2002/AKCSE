@@ -1,116 +1,173 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IRCC Helper</title>
-  <link rel="stylesheet" href="popup.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Arial', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    h1 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #667eea;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: monospace;
+      transition: border-color 0.2s;
+    }
+
+    input[type="password"]:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #999;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .help-text a {
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    .help-text a:hover {
+      text-decoration: underline;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-save:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-save:active {
+      transform: translateY(0);
+    }
+
+    .btn-clear {
+      background: #f0f0f0;
+      color: #666;
+    }
+
+    .btn-clear:hover {
+      background: #e0e0e0;
+    }
+
+    .status {
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .status.success {
+      display: block;
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status.error {
+      display: block;
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .status.info {
+      display: block;
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+  </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>🇨🇦 IRCC Helper: Visable</h1>
-      <p class="subtitle">캐나다 학생 비자 신청 도우미</p>
-    </header>
+    <h1>🔑 Settings</h1>
 
-    <!-- Main On/Off Toggle -->
-    <div class="main-toggle">
-      <label class="toggle-container">
-        <input type="checkbox" id="mainToggle" checked>
-        <span class="toggle-slider"></span>
-        <span class="toggle-label">Extension Enabled</span>
-      </label>
+    <div id="status" class="status"></div>
+
+    <div class="form-group">
+      <label for="apiKey">Gemini API Key</label>
+      <input 
+        type="password" 
+        id="apiKey" 
+        placeholder="Enter your Gemini API key"
+      >
+      <div class="help-text">
+        Get your API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>
+      </div>
     </div>
 
-    <div id="settingsContent">
-      <!-- Feature Toggles -->
-      <section class="section">
-        <h3>Features</h3>
-        <div class="feature-toggle">
-          <label class="toggle-container">
-            <input type="checkbox" id="translationToggle" checked>
-            <span class="toggle-slider"></span>
-            <span class="toggle-label">Translation (Korean ↔ English)</span>
-          </label>
-        </div>
-        <div class="feature-toggle">
-          <label class="toggle-container">
-            <input type="checkbox" id="descriptionToggle">
-            <span class="toggle-slider"></span>
-            <span class="toggle-label">Step-by-Step Descriptions</span>
-          </label>
-        </div>
-        <div class="feature-toggle">
-          <label class="toggle-container">
-            <input type="checkbox" id="autofillToggle" checked>
-            <span class="toggle-slider"></span>
-            <span class="toggle-label">Auto-fill Personal Info</span>
-          </label>
-        </div>
-        <div class="feature-toggle">
-          <label class="toggle-container">
-            <input type="checkbox" id="countryHighlightToggle" checked>
-            <span class="toggle-slider"></span>
-            <span class="toggle-label">Highlight Korea in Dropdowns</span>
-          </label>
-        </div>
-      </section>
-
-      <!-- Personal Information -->
-      <section class="section">
-        <h3>Personal Information</h3>
-        <div class="input-group">
-          <label for="firstName">First Name (Given Name):</label>
-          <input type="text" id="firstName" placeholder="First name">
-        </div>
-        <div class="input-group">
-          <label for="middleName">Middle Name (Optional):</label>
-          <input type="text" id="middleName" placeholder="Middle name">
-        </div>
-        <div class="input-group">
-          <label for="lastName">Last Name (Family Name):</label>
-          <input type="text" id="lastName" placeholder="Last name">
-        </div>
-        <div class="input-group">
-          <label for="dateOfBirth">Date of Birth:</label>
-          <input type="date" id="dateOfBirth">
-        </div>
-        <div class="input-group">
-          <label for="email">Email:</label>
-          <input type="email" id="email" placeholder="your.email@example.com">
-        </div>
-        <div class="input-group">
-          <label for="phone">Phone Number:</label>
-          <input type="tel" id="phone" placeholder="+82-10-xxxx-xxxx">
-        </div>
-        <div class="input-group">
-          <label for="address">Address:</label>
-          <textarea id="address" rows="3" placeholder="Full address"></textarea>
-        </div>
-        <div class="input-group">
-          <label for="city">City:</label>
-          <input type="text" id="city" placeholder="City">
-        </div>
-        <div class="input-group">
-          <label for="postalCode">Postal/Zip Code:</label>
-          <input type="text" id="postalCode" placeholder="Postal code">
-        </div>
-        <button id="savePersonalInfo" class="btn btn-primary">Save Personal Info</button>
-      </section>
-
-      <!-- Quick Links -->
-      <section class="section">
-        <h3>Quick Links</h3>
-        <button id="dliPortalBtn" class="btn btn-secondary">
-          🎓 DLI Portal
-        </button>
-        <button id="irccMainBtn" class="btn btn-secondary">
-          📋 IRCC Main Portal
-        </button>
-      </section>
-
-      <!-- Status -->
-      <div id="statusMessage" class="status-message"></div>
+    <div class="button-group">
+      <button class="btn-save" id="saveBtn">Save</button>
+      <button class="btn-clear" id="clearBtn">Clear</button>
     </div>
   </div>
 

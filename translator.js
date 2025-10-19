@@ -1,20 +1,83 @@
 // Translator content script - Handles translation feature
 
+const TRANSLATION_STYLES = {
+  container: `
+    position: fixed;
+    background: rgba(102, 126, 234, 0.98);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 999999;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    max-width: 350px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    word-wrap: break-word;
+    white-space: normal;
+  `,
+  closeButton: `
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  `
+};
+
 class TranslatorHandler {
   constructor() {
     this.enabled = true;
     this.activeTooltip = null;
     this.geminiAPI = null;
+    this.outsideClickListener = null;
+    this.translationCache = new Map();
   }
 
   async initialize() {
-    // Import API handler
-    if (typeof GeminiAPI !== 'undefined') {
-      this.geminiAPI = new GeminiAPI();
+    console.log('🌐 Translator initializing...');
+    
+    // Wait for GeminiAPI to be available
+    let attempts = 0;
+    while (typeof window.GeminiAPI === 'undefined' && attempts < 20) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      attempts++;
     }
 
-    const settings = await chrome.storage.sync.get(['translationEnabled']);
+    if (typeof window.GeminiAPI === 'undefined') {
+      console.warn('⚠️ GeminiAPI not available');
+      return;
+    }
+
+    // Get API key
+    const { geminiApiKey } = await chrome.storage.sync.get('geminiApiKey');
+    if (geminiApiKey) {
+      try {
+        this.geminiAPI = new window.GeminiAPI(geminiApiKey);
+        console.log('✅ Translator Gemini API initialized');
+      } catch (error) {
+        console.error('❌ Error initializing Gemini API:', error);
+        return;
+      }
+    } else {
+      console.warn('⚠️ No API key found - translator will not work');
+      return;
+    }
+
+    // Get settings
+    const settings = await chrome.storage.sync.get(['translationEnabled', 'targetLanguage']);
     this.enabled = settings.translationEnabled !== false;
+    this.targetLanguage = settings.targetLanguage || 'Korean';
 
     if (this.enabled) {
       this.attachListeners();
@@ -22,37 +85,29 @@ class TranslatorHandler {
   }
 
   attachListeners() {
-    // Add translation on text selection
     document.addEventListener('mouseup', (e) => this.handleTextSelection(e));
-    
-    // Add translation icon to labels and important text
     this.addTranslationIcons();
   }
 
   async handleTextSelection(event) {
-    if (!this.enabled) return;
+    if (!this.enabled || !this.geminiAPI) return;
 
     const selectedText = window.getSelection().toString().trim();
     
     if (selectedText.length < 3 || selectedText.length > 500) {
-      return; // Too short or too long
+      return;
     }
 
-    // Check if selection is within a form or important content area
-    const isRelevant = this.isRelevantContent(event.target);
-    if (!isRelevant) return;
+    if (!this.isRelevantContent(event.target)) return;
 
-    // Remove any existing tooltip
     this.removeTooltip();
-
-    // Create translation button
     this.showTranslationButton(event.clientX, event.clientY, selectedText);
   }
 
   showTranslationButton(x, y, text) {
     const button = document.createElement('div');
     button.className = 'ircc-translate-btn';
-    button.innerHTML = '🇰🇷 Translate';
+    button.textContent = '🇰🇷 Translate';
     button.style.cssText = `
       position: fixed;
       left: ${x}px;
@@ -68,6 +123,7 @@ class TranslatorHandler {
       box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       transition: transform 0.2s;
+      border: none;
     `;
 
     button.addEventListener('mouseenter', () => {
@@ -79,13 +135,14 @@ class TranslatorHandler {
     });
 
     button.addEventListener('click', async () => {
-      button.innerHTML = '⏳ Translating...';
+      button.textContent = '⏳ Translating...';
       button.style.cursor = 'wait';
       
       try {
         const translation = await this.translateText(text);
         this.showTranslation(x, y, text, translation);
       } catch (error) {
+        console.error('Translation error:', error);
         this.showError(x, y, error.message);
       }
       
@@ -95,7 +152,6 @@ class TranslatorHandler {
     document.body.appendChild(button);
     this.activeTooltip = button;
 
-    // Auto-remove after 5 seconds
     setTimeout(() => {
       if (button.parentElement) {
         button.remove();
@@ -104,17 +160,29 @@ class TranslatorHandler {
   }
 
   async translateText(text) {
+    // Check cache first
+    if (this.translationCache.has(text)) {
+      console.log('📦 Using cached translation');
+      return this.translationCache.get(text);
+    }
+
     if (!this.geminiAPI) {
       throw new Error('Translation service not initialized');
     }
 
-    const prompt = `Translate the following English text to Korean. Provide ONLY the Korean translation, nothing else.
+    const prompt = `Translate the following English text to ${this.targetLanguage}. Provide ONLY the ${this.targetLanguage} translation, nothing else.
 
 Text: ${text}
 
-Korean translation:`;
+${this.targetLanguage} translation:`;
 
-    const translation = await this.geminiAPI.callGemini(prompt, 'translation');
+    console.log('🔄 Calling Gemini API for translation...');
+    const translation = await this.geminiAPI.request(prompt);
+    
+    // Cache result
+    this.translationCache.set(text, translation.trim());
+    console.log('✅ Translation received');
+    
     return translation.trim();
   }
 
@@ -127,12 +195,12 @@ Korean translation:`;
     `;
 
     tooltip.innerHTML = `
-      <button class="ircc-close-btn" style="${TRANSLATION_STYLES.closeButton}">×</button>
+      <button class="ircc-close-btn" style="${TRANSLATION_STYLES.closeButton}">✕</button>
       <div style="font-weight: 600; margin-bottom: 8px; padding-right: 24px;">Original:</div>
       <div style="margin-bottom: 12px; padding: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;">
         ${this.escapeHtml(originalText)}
       </div>
-      <div style="font-weight: 600; margin-bottom: 8px;">한국어 번역:</div>
+      <div style="font-weight: 600; margin-bottom: 8px;">${this.targetLanguage} Translation:</div>
       <div style="padding: 8px; background: rgba(255,255,255,0.2); border-radius: 4px;">
         ${this.escapeHtml(translatedText)}
       </div>
@@ -154,12 +222,16 @@ Korean translation:`;
     }
 
     // Remove on click outside
+    this.outsideClickListener = (e) => {
+      if (tooltip.parentElement && !tooltip.contains(e.target)) {
+        tooltip.remove();
+        document.removeEventListener('click', this.outsideClickListener);
+        this.outsideClickListener = null;
+      }
+    };
+
     setTimeout(() => {
-      document.addEventListener('click', (e) => {
-        if (!tooltip.contains(e.target)) {
-          tooltip.remove();
-        }
-      }, { once: true });
+      document.addEventListener('click', this.outsideClickListener);
     }, 100);
   }
 
@@ -171,7 +243,7 @@ Korean translation:`;
       background: rgba(220, 53, 69, 0.95);
     `;
     errorDiv.innerHTML = `
-      <button class="ircc-close-btn" style="${TRANSLATION_STYLES.closeButton}">×</button>
+      <button class="ircc-close-btn" style="${TRANSLATION_STYLES.closeButton}">✕</button>
       <div style="padding-right: 24px;">
         <strong>Translation Error</strong><br>
         ${this.escapeHtml(message)}
@@ -183,22 +255,23 @@ Korean translation:`;
 
     document.body.appendChild(errorDiv);
 
-    setTimeout(() => errorDiv.remove(), 5000);
+    setTimeout(() => {
+      if (errorDiv.parentElement) errorDiv.remove();
+    }, 5000);
   }
 
   addTranslationIcons() {
-    // Add translation icons to form labels
-    const labels = document.querySelectorAll('label, legend, th');
+    const labels = document.querySelectorAll('label, legend, th, [class*="label"], [class*="field"]');
     
     labels.forEach(label => {
-      if (label.querySelector('.ircc-translate-icon')) return; // Already added
+      if (label.querySelector('.ircc-translate-icon')) return;
       
       const text = label.textContent.trim();
       if (text.length < 5 || text.length > 200) return;
 
       const icon = document.createElement('span');
       icon.className = 'ircc-translate-icon';
-      icon.innerHTML = ' 🌐';
+      icon.textContent = ' 🌐';
       icon.style.cssText = `
         cursor: pointer;
         opacity: 0.6;
@@ -218,16 +291,22 @@ Korean translation:`;
         e.preventDefault();
         e.stopPropagation();
         
-        icon.innerHTML = ' ⏳';
+        if (!this.geminiAPI) {
+          console.warn('API not initialized');
+          return;
+        }
+
+        icon.textContent = ' ⏳';
         try {
           const translation = await this.translateText(text);
           const rect = icon.getBoundingClientRect();
           this.showTranslation(rect.left, rect.top, text, translation);
-          icon.innerHTML = ' 🌐';
+          icon.textContent = ' 🌐';
         } catch (error) {
+          console.error('Translation error:', error);
           const rect = icon.getBoundingClientRect();
           this.showError(rect.left, rect.top, error.message);
-          icon.innerHTML = ' 🌐';
+          icon.textContent = ' 🌐';
         }
       });
 
@@ -240,10 +319,14 @@ Korean translation:`;
       this.activeTooltip.remove();
       this.activeTooltip = null;
     }
+
+    if (this.outsideClickListener) {
+      document.removeEventListener('click', this.outsideClickListener);
+      this.outsideClickListener = null;
+    }
   }
 
   isRelevantContent(element) {
-    // Check if the element or its parents are form-related
     let current = element;
     for (let i = 0; i < 5; i++) {
       if (!current) break;
@@ -276,7 +359,6 @@ Korean translation:`;
     
     if (!enabled) {
       this.removeTooltip();
-      // Remove translation icons
       document.querySelectorAll('.ircc-translate-icon').forEach(icon => icon.remove());
     } else {
       this.addTranslationIcons();

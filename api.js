@@ -1,57 +1,61 @@
-// API utility for calling Gemini AI
+// ============= api.js =============
+// Simple Gemini API wrapper
 
 class GeminiAPI {
-  constructor() {
-    this.apiKey = null;
-    this.cache = new Map();
-    this.initializeApiKey();
-  }
-
-  async initializeApiKey() {
-    const data = await chrome.storage.sync.get(['apiKey']);
-    this.apiKey = data.apiKey;
-  }
-
-  async ensureApiKey() {
-    if (!this.apiKey) {
-      await this.initializeApiKey();
+  constructor(apiKey) {
+    if (!apiKey) {
+      throw new Error('API key is required');
     }
-    if (!this.apiKey) {
-      throw new Error('API key not configured. Please set it in the extension popup.');
-    }
+    this.apiKey = apiKey;
+    // Use gemini-2.5-flash (latest stable model)
+    this.baseURL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    console.log('✅ GeminiAPI class created with key:', apiKey.substring(0, 5) + '...');
   }
 
-  async callGemini(prompt, type = 'general') {
-    await this.ensureApiKey();
-
-    // Check cache
-    const cacheKey = `${type}:${prompt}`;
-    if (this.cache.has(cacheKey)) {
-      return this.cache.get(cacheKey);
+  async request(prompt) {
+    if (!prompt) {
+      throw new Error('Prompt is required');
     }
 
     try {
-      const response = await chrome.runtime.sendMessage({
-        action: 'callGemini',
-        data: {
-          apiKey: this.apiKey,
-          prompt,
-          type
-        }
+      console.log('🔄 Calling Gemini API with prompt...');
+      
+      const response = await fetch(`${this.baseURL}?key=${this.apiKey}`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: prompt
+            }]
+          }]
+        })
       });
 
-      if (!response.success) {
-        throw new Error(response.error);
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('API error response:', errorData);
+        throw new Error(`API error ${response.status}: ${errorData.error?.message || 'Unknown error'}`);
       }
 
-      // Cache the result
-      this.cache.set(cacheKey, response.data);
+      const data = await response.json();
       
-      // Limit cache size
-      if (this.cache.size > 100) {
+      if (!data.candidates || !data.candidates[0]) {
+        throw new Error('No response from API');
       }
-    }
-    catch {
+
+      const text = data.candidates[0].content.parts[0].text;
+      console.log('✅ API response received:', text.substring(0, 50) + '...');
+      return text;
+    } catch (error) {
+      console.error('❌ Gemini API error:', error);
+      throw error;
     }
   }
 }
+
+// Make sure it's available globally
+window.GeminiAPI = GeminiAPI;
+console.log('📦 api.js loaded - GeminiAPI available globally');

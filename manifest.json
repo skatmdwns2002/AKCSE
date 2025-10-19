@@ -10,7 +10,8 @@
   ],
   "host_permissions": [
     "https://*.canada.ca/*",
-    "https://*.cic.gc.ca/*"
+    "https://*.cic.gc.ca/*",
+    "https://generativelanguage.googleapis.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -33,7 +34,7 @@
         "autofill.js",
         "contentMain.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_end"
     }],
     "web_accessible_resources": [
       {
