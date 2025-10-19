@@ -27,24 +27,18 @@
       "js": [
         "constants.js",
         "api.js",
-        "popup.js",
         "translator.js",
         "descriptionHelper.js",
         "countrySelector.js",
         "autofill.js",
         "contentMain.js"
       ],
-      "css": ["popup.css", "contentStyle.css"],
       "run_at": "document_idle"
     }],
     "web_accessible_resources": [
       {
-        "resources": [
-          "popup.css"
-        ],
-        "matches": [
-          "<all_urls>"
-        ]
+        "resources": ["popup.js"],
+        "matches": ["<all_urls>"]
       }
     ]
 }
