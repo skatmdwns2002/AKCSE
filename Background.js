@@ -5,7 +5,7 @@
 // =============================================================
 
 // === CONFIG ===
-const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY_HERE";
+const GEMINI_API_KEY = "AIzaSyARqODr8NOKRE2DREOeFYXwJS4n_ALIXMA";
 const MODEL = "gemini-1.5-flash-latest";
 
 // === Caching memory (will reset when extension reloads) ===
