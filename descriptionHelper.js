@@ -291,3 +291,16 @@ if (document.readyState === 'loading') {
   descriptionHelper = new DescriptionHelper();
   descriptionHelper.initialize();
 }
+
+const DESCRIPTION_STYLES = {
+  badge: `
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    display: inline-block;
+    margin-top: 4px;
+    font-weight: 500;
+  `
+};

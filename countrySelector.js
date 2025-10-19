@@ -303,3 +303,6 @@ class CountrySelectorHandler {
     countrySelectorHandler = new CountrySelectorHandler();
     countrySelectorHandler.initialize();
   }
+  const KOREA_VARIATIONS = [
+  'korea', 'republic of korea', 'south korea', 'korea (south)', 'kr', 'kor'
+];
