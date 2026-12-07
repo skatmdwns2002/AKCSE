@@ -1,0 +1,20 @@
+name = "visable-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+# After publishing the extension, put its ID here (comma-separated for several)
+# so only Visable can call this proxy. Empty = any Chrome extension (dev only).
+ALLOWED_EXTENSION_IDS = ""
+
+# 20 AI requests per minute per IP address. Cached answers don't count.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# Secret (not in this file): run `npx wrangler secret put GEMINI_API_KEY`

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visable</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">V</span>
+        <div>
+          <div class="name">Visable</div>
+          <div class="tag">Your visa, made simple</div>
+        </div>
+      </div>
+      <label class="switch" title="Turn Visable on or off">
+        <input type="checkbox" id="enabled" />
+        <span class="track" aria-hidden="true"></span>
+        <span class="sr">Visable on</span>
+      </label>
+    </header>
+
+    <div id="off-note" class="off-note" hidden>Visable is off. It won't change IRCC pages until you turn it back on.</div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-features" aria-controls="panel-features" aria-selected="true">Features</button>
+      <button role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false">My info</button>
+      <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false">Settings</button>
+    </nav>
+
+    <main>
+      <section id="panel-features" role="tabpanel" aria-labelledby="tab-features">
+        <label class="field">
+          <span>My language</span>
+          <select id="language"></select>
+          <small>Explanations and translations appear in this language.</small>
+        </label>
+
+        <div class="feature">
+          <div>
+            <div class="f-title">💡 Explain questions</div>
+            <div class="f-desc">Adds a 💡 button next to each form question. Click it for a plain-language explanation.</div>
+          </div>
+          <label class="switch small"><input type="checkbox" id="help" /><span class="track" aria-hidden="true"></span><span class="sr">Explain questions</span></label>
+        </div>
+
+        <div class="feature">
+          <div>
+            <div class="f-title">🌐 Translate</div>
+            <div class="f-desc">Select any text on an IRCC page to translate it.</div>
+          </div>
+          <label class="switch small"><input type="checkbox" id="translate" /><span class="track" aria-hidden="true"></span><span class="sr">Translate</span></label>
+        </div>
+
+        <div class="feature">
+          <div>
+            <div class="f-title">⚡ Fill my info</div>
+            <div class="f-desc">Shows a button that fills empty fields from <a href="#" data-goto="profile">My info</a>. Never overwrites your answers.</div>
+          </div>
+          <label class="switch small"><input type="checkbox" id="autofill" /><span class="track" aria-hidden="true"></span><span class="sr">Fill my info</span></label>
+        </div>
+
+        <div class="links">
+          <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit.html" target="_blank" rel="noopener">Study permit guide</a>
+          <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/prepare/designated-learning-institutions-list.html" target="_blank" rel="noopener">DLI list</a>
+          <a href="https://ircc.canada.ca/" target="_blank" rel="noopener">IRCC portal</a>
+        </div>
+      </section>
+
+      <section id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+        <p class="privacy">🔒 Saved only on this computer. Never synced and never sent to the AI.</p>
+        <form id="profile-form" autocomplete="off">
+          <div class="grid">
+            <label class="field"><span>Given name(s)</span><input name="givenName" /></label>
+            <label class="field"><span>Family name</span><input name="familyName" /></label>
+            <label class="field"><span>Middle name</span><input name="middleName" /></label>
+            <label class="field"><span>Date of birth</span><input name="dateOfBirth" type="date" /></label>
+            <label class="field wide"><span>Email</span><input name="email" type="email" /></label>
+            <label class="field wide"><span>Phone</span><input name="phone" type="tel" /></label>
+            <label class="field wide"><span>Street address</span><input name="streetAddress" /></label>
+            <label class="field"><span>City / town</span><input name="city" /></label>
+            <label class="field"><span>Province / state</span><input name="province" /></label>
+            <label class="field"><span>Postal code</span><input name="postalCode" /></label>
+            <label class="field"><span>Country of residence</span><input name="country" /></label>
+            <label class="field wide"><span>Country of citizenship</span><input name="citizenship" /></label>
+          </div>
+          <div class="row">
+            <button type="submit" class="primary">Save</button>
+            <button type="button" id="clear-profile" class="ghost">Delete my info</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <div class="card">
+          <div class="f-title">AI service</div>
+          <p id="ai-mode" class="f-desc"></p>
+          <label class="field">
+            <span>Your own Gemini API key (optional)</span>
+            <input id="api-key" type="password" placeholder="Leave empty to use the Visable service" autocomplete="off" spellcheck="false" />
+            <small>Use your own key if the Visable service is busy. Stored only on this computer. Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</small>
+          </label>
+          <div class="row">
+            <button id="save-key" class="primary">Save key</button>
+            <button id="remove-key" class="ghost">Remove key</button>
+            <button id="test" class="ghost">Test</button>
+          </div>
+        </div>
+        <p class="disclaimer">
+          Visable is a student project by AKCSE UVic. It is not affiliated with the Government of Canada or IRCC.
+          Explanations are AI-generated and are not immigration or legal advice. For advice on your case, contact a
+          licensed immigration consultant (RCIC) or lawyer.
+        </p>
+      </section>
+    </main>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

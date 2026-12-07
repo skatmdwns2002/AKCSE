@@ -1,0 +1,25 @@
+{
+  "name": "visable-extension",
+  "description": "Visable \u2013 plain-language help, translation and autofill for Canada's IRCC study permit forms",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "compile": "tsc --noEmit",
+    "test": "vitest run",
+    "postinstall": "wxt prepare",
+    "test:e2e": "WXT_PROXY_URL=http://localhost:8787 wxt build && node e2e/run.cjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "happy-dom": "^20.0.0",
+    "playwright": "^1.63.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "wxt": "^0.21.0"
+  }
+}
