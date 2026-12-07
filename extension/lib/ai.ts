@@ -1,6 +1,7 @@
 // AI client used by the background worker.
-// - No personal key saved  -> Visable proxy (our server holds the Gemini key).
-// - Personal key saved     -> call Gemini directly with the user's key.
+// - Personal key saved            -> call Gemini directly with the user's key.
+// - No key, proxy built in        -> Visable proxy (its server holds the key).
+// - No key, no proxy (default)    -> nothing is sent; ask the user for a key.
 import { buildExplainPrompt, buildTranslatePrompt, LIMITS } from '../../shared/prompts';
 import { DEFAULT_MODEL, GeminiError, generate } from '../../shared/gemini';
 import { AnswerCache } from './cache';
@@ -8,6 +9,7 @@ import type { AiRequest, AiResponse, ErrorCode } from './messages';
 import type { AiSettings } from './settings';
 
 export interface AiDeps {
+  /** Empty string = no shared proxy (the default build). */
   proxyUrl: string;
   getAi: () => Promise<AiSettings>;
   getLanguage: () => Promise<string>;
@@ -35,6 +37,12 @@ function codeForStatus(status: number): ErrorCode {
 export function createAiClient(deps: AiDeps) {
   const fetchImpl = deps.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   const timeoutMs = deps.timeoutMs ?? 20_000;
+  const hasProxy = deps.proxyUrl.trim() !== '';
+  const NO_KEY: AiResponse = {
+    ok: false,
+    code: 'no-key',
+    error: 'Add your Gemini API key in Visable → Settings to use explanations and translation.',
+  };
 
   async function viaProxy(path: 'explain' | 'translate', body: object): Promise<string> {
     const controller = new AbortController();
@@ -97,6 +105,7 @@ export function createAiClient(deps: AiDeps) {
     cacheKey: string,
   ): Promise<AiResponse> {
     const settings = await deps.getAi();
+    if (!settings.apiKey && !hasProxy) return NO_KEY;
     const via = settings.apiKey ? 'own-key' : 'proxy';
     const cached = await deps.cache.get(cacheKey);
     if (cached) return { ok: true, text: cached, cached: true, via };
@@ -144,6 +153,7 @@ export function createAiClient(deps: AiDeps) {
 
       if (request.type === 'testConnection') {
         const settings = await deps.getAi();
+        if (!settings.apiKey && !hasProxy) return NO_KEY;
         const via = settings.apiKey ? 'own-key' : 'proxy';
         try {
           const prompt = buildTranslatePrompt({ text: 'Study permit', language });

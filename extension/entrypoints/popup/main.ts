@@ -13,6 +13,10 @@ import {
   type Profile,
 } from '../../lib/settings';
 
+declare const __PROXY_URL__: string;
+const HAS_PROXY = __PROXY_URL__.trim() !== '';
+const KEY_PLACEHOLDER = HAS_PROXY ? 'Leave empty to use the Visable service' : 'Paste your Gemini API key';
+
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 let statusTimer: ReturnType<typeof setTimeout> | undefined;
@@ -40,7 +44,7 @@ function initTabs(): void {
   document.querySelectorAll<HTMLElement>('[data-goto]').forEach((a) =>
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      selectTab(a.dataset.goto as 'profile');
+      selectTab(a.dataset.goto as 'profile' | 'settings');
     }),
   );
 }
@@ -112,14 +116,28 @@ function initProfile(profile: Profile): void {
 // ---- AI settings ------------------------------------------------------------
 
 function renderAiMode(hasKey: boolean): void {
-  $('ai-mode').textContent = hasKey
-    ? 'Using your own Gemini key. Requests go straight from your browser to Google.'
-    : 'Using the Visable service. No setup needed. Only question text is sent, never your saved info.';
+  const el = $('ai-mode');
+  el.classList.toggle('warn', !hasKey && !HAS_PROXY);
+  el.textContent = hasKey
+    ? 'Using your own Gemini key. Requests go straight from your browser to Google. Only question text is sent, never your saved info.'
+    : HAS_PROXY
+      ? 'Using the Visable service. No setup needed. Only question text is sent, never your saved info.'
+      : 'No API key yet. Explanations and translation stay off until you add your own Gemini key below. Autofill works without one.';
+  const help = $('key-help');
+  const link = help.querySelector('a')!;
+  help.replaceChildren(
+    HAS_PROXY
+      ? 'Optional. Use your own key if the Visable service is busy. Stored only on this computer. Get one at '
+      : 'Stored only on this computer and used only for your own requests. Get a free key at ',
+    link,
+    '.',
+  );
 }
 
 async function initAi(): Promise<void> {
   const ai = await getAiSettings();
   const input = $<HTMLInputElement>('api-key');
+  input.placeholder = KEY_PLACEHOLDER;
   if (ai.apiKey) input.placeholder = '•••••••••••••••• (saved)';
   renderAiMode(Boolean(ai.apiKey));
 
@@ -139,9 +157,9 @@ async function initAi(): Promise<void> {
   $('remove-key').addEventListener('click', async () => {
     await setAiSettings({ apiKey: '' });
     input.value = '';
-    input.placeholder = 'Leave empty to use the Visable service';
+    input.placeholder = KEY_PLACEHOLDER;
     renderAiMode(false);
-    status('Key removed. Using the Visable service.');
+    status(HAS_PROXY ? 'Key removed. Using the Visable service.' : 'Key removed. AI features are off until you add a key.');
   });
 
   $('test').addEventListener('click', async () => {
@@ -158,6 +176,7 @@ async function main(): Promise<void> {
   await initFeatures(prefs);
   initProfile(profile);
   await initAi();
+  if (!HAS_PROXY && !(await getAiSettings()).apiKey) $('key-nudge').hidden = false;
 }
 
 void main();

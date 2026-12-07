@@ -6,7 +6,7 @@ export type AiRequest =
   | { type: 'translate'; text: string }
   | { type: 'testConnection' };
 
-export type ErrorCode = 'bad-input' | 'rate-limited' | 'auth' | 'network' | 'server';
+export type ErrorCode = 'no-key' | 'bad-input' | 'rate-limited' | 'auth' | 'network' | 'server';
 
 export type AiResponse =
   | { ok: true; text: string; cached?: boolean; via: 'proxy' | 'own-key' }

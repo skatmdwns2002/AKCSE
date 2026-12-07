@@ -1,7 +1,10 @@
 import { defineConfig } from 'wxt';
 
-const proxyUrl = process.env.WXT_PROXY_URL ?? 'https://visable-proxy.example.workers.dev';
-const proxyOrigin = new URL(proxyUrl).origin;
+// No shared proxy by default: every user brings their own Gemini key, so the
+// team's API usage is never at risk. Set WXT_PROXY_URL at build time only if
+// you deploy proxy/ and want to pay for students' requests.
+const proxyUrl = process.env.WXT_PROXY_URL?.trim() ?? '';
+const proxyHosts = proxyUrl ? [`${new URL(proxyUrl).origin}/*`] : [];
 
 export default defineConfig({
   srcDir: '.',
@@ -11,7 +14,7 @@ export default defineConfig({
     description:
       'Plain-language explanations, translation and autofill for IRCC study permit forms. Not immigration advice.',
     permissions: ['storage'],
-    host_permissions: [`${proxyOrigin}/*`, 'https://generativelanguage.googleapis.com/*'],
+    host_permissions: ['https://generativelanguage.googleapis.com/*', ...proxyHosts],
     action: { default_title: 'Visable' },
   },
   vite: () => ({

@@ -32,6 +32,9 @@
 
     <main>
       <section id="panel-features" role="tabpanel" aria-labelledby="tab-features">
+        <div id="key-nudge" class="nudge" hidden>
+          🔑 To turn on explanations and translation, add your own Gemini API key in <a href="#" data-goto="settings">Settings</a>.
+        </div>
         <label class="field">
           <span>My language</span>
           <select id="language"></select>
@@ -98,9 +101,9 @@
           <div class="f-title">AI service</div>
           <p id="ai-mode" class="f-desc"></p>
           <label class="field">
-            <span>Your own Gemini API key (optional)</span>
-            <input id="api-key" type="password" placeholder="Leave empty to use the Visable service" autocomplete="off" spellcheck="false" />
-            <small>Use your own key if the Visable service is busy. Stored only on this computer. Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</small>
+            <span>Your Gemini API key</span>
+            <input id="api-key" type="password" autocomplete="off" spellcheck="false" />
+            <small id="key-help"><a id="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></small>
           </label>
           <div class="row">
             <button id="save-key" class="primary">Save key</button>

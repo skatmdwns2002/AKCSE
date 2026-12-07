@@ -72,6 +72,8 @@ button.primary:hover { background: var(--blue-2); }
 button.ghost { background: #fff; color: var(--blue); border: 1px solid #c8d4e0; }
 button.ghost:hover { background: #eef4fa; }
 button:focus-visible { outline: 2px solid var(--blue-2); outline-offset: 2px; }
+.nudge { padding: 9px 11px; border-radius: 8px; background: #fff4e5; color: #6b4200; font-size: 12.5px; }
+#ai-mode.warn { color: #7a4b00; }
 .disclaimer { font-size: 11.5px; color: var(--muted); margin: 0; }
 
 .status { min-height: 30px; padding: 6px 16px 12px; font-size: 12.5px; }

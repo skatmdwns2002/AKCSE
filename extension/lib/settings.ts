@@ -36,7 +36,8 @@ export type ProfileKey = (typeof PROFILE_FIELDS)[number];
 export type Profile = Partial<Record<ProfileKey, string>>;
 
 export interface AiSettings {
-  /** Optional personal Gemini key. When empty, requests go through the Visable proxy. */
+  /** The user's own Gemini key. Empty by default: no AI calls until the user adds one
+   *  (unless the extension was built with a shared proxy). */
   apiKey: string;
   model: string;
 }

@@ -25,14 +25,13 @@ prototype/   Original hackathon code and presentation (kept for reference)
 ## How it works
 
 ```
-IRCC page ──(question text only)──▶ extension background ──▶ Visable proxy ──▶ Gemini
-                                                       └──▶ Gemini directly, if the student saved their own key
+IRCC page ──(question text only)──▶ extension background ──▶ Gemini, with the student's own key   (default)
+                                                       └──▶ Visable proxy ──▶ Gemini              (optional, only if built in)
 ```
 
-- **All AI calls happen in the background service worker**, never in the IRCC page, so no API key is ever exposed to the page.
-- **By default, students need no setup.** Requests go through the Visable proxy, which holds the Gemini key, rate-limits by IP and caches answers for 7 days. Many students ask the same questions, so caching keeps costs low.
-- **Own-key fallback.** If the proxy is busy, a student can paste their own Gemini key under *Settings*. It's stored only on their computer.
-- **The proxy builds the prompts itself.** It exposes only `/v1/explain` and `/v1/translate`, so nobody can use it as a free general-purpose Gemini relay.
+- **The API key is empty by default.** A fresh install contains no key and no shared service, so nobody else's API usage is ever spent. Explanations and translation stay off, with a prompt to add a key, until each student pastes their own free Gemini key under *Settings*. Autofill works without a key.
+- **All AI calls happen in the background service worker**, never in the IRCC page, so the key is never exposed to the page. The key is stored only on the student's computer.
+- **Optional shared proxy (`proxy/`).** If the team later decides to pay for students' requests, deploy the proxy and build with `WXT_PROXY_URL`. It holds the key server-side, builds prompts itself (only `/v1/explain` and `/v1/translate`), rate-limits by IP and caches answers for 7 days. Without `WXT_PROXY_URL`, the extension has no permission to contact it at all.
 
 ## Privacy
 
@@ -59,9 +58,11 @@ npm run dev        # opens Chrome with the extension loaded and hot reload
 npm run build      # then chrome://extensions → Developer mode → Load unpacked → extension/.output/chrome-mv3
 ```
 
-Until the proxy is deployed, open the popup → *Settings* and paste a Gemini key from [Google AI Studio](https://aistudio.google.com/apikey).
+Then open the popup → *Settings* and paste your own Gemini key from [Google AI Studio](https://aistudio.google.com/apikey). The default build is what you'd publish: every user supplies their own key.
 
-### 2. Deploy the proxy (one time, by whoever owns the Gemini key)
+### 2. (Optional) Deploy a shared proxy
+
+Skip this unless the team wants to cover students' AI usage with one key. **It spends the key owner's quota.**
 
 ```bash
 cd proxy
@@ -71,7 +72,7 @@ npx wrangler secret put GEMINI_API_KEY      # paste the team's key
 npm run deploy                               # prints https://visable-proxy.<account>.workers.dev
 ```
 
-Then build the extension against it:
+Then build the extension against it (without this variable, the build has no proxy):
 
 ```bash
 cd extension
@@ -86,7 +87,7 @@ The model is set by `GEMINI_MODEL` in `wrangler.toml` (default `gemini-3.5-flash
 ## Tests
 
 ```bash
-cd extension && npm test && npm run compile     # 35 unit tests + typecheck
+cd extension && npm test && npm run compile     # 36 unit tests + typecheck
 cd proxy && npm test && npm run compile         # 8 proxy tests + typecheck
 cd extension && npx playwright install chromium && npm run test:e2e
 ```

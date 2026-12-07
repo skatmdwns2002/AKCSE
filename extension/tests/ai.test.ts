@@ -85,3 +85,20 @@ describe('AnswerCache', () => {
     expect(await c.get('a')).toBe('1');
   });
 });
+
+describe('default build (no shared proxy)', () => {
+  it('sends nothing anywhere until the user adds their own key', async () => {
+    const fetchImpl = vi.fn();
+    const ai = createAiClient({
+      proxyUrl: '',
+      getAi: async () => ({ apiKey: '', model: '' }),
+      getLanguage: async () => 'en',
+      cache: new AnswerCache(null),
+      fetchImpl,
+    });
+    expect(await ai.handle({ type: 'explain', question: 'Family name' })).toMatchObject({ ok: false, code: 'no-key' });
+    expect(await ai.handle({ type: 'translate', text: 'hello' })).toMatchObject({ ok: false, code: 'no-key' });
+    expect(await ai.handle({ type: 'testConnection' })).toMatchObject({ ok: false, code: 'no-key' });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});

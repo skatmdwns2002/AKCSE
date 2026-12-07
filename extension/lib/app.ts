@@ -170,7 +170,7 @@ export class VisableApp {
         run: () => void this.translateInto(btn, q.text),
       });
     }
-    if (!res.ok) actions.push({ label: 'Try again', run: () => void this.explain(btn, q) });
+    if (!res.ok && res.code !== 'no-key') actions.push({ label: 'Try again', run: () => void this.explain(btn, q) });
     overlay.updatePopover(this.toContent(title, q.text, res, actions));
   }
 
@@ -184,7 +184,7 @@ export class VisableApp {
     overlay.showPopover(anchor, { title, quote: text, state: 'loading' });
     const res = await this.ai({ type: 'translate', text });
     if (seq !== this.requestSeq || !overlay.isPopoverFor(anchor)) return;
-    const actions: PopoverAction[] = res.ok
+    const actions: PopoverAction[] = res.ok || res.code === 'no-key'
       ? []
       : [{ label: 'Try again', run: () => void this.translateInto(anchor, text) }];
     overlay.updatePopover(this.toContent(title, text, res, actions));
