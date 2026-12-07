@@ -1,6 +1,6 @@
 # Visable: your visa, made simple
 
-Visable is a Chrome extension that helps international students fill in Canada's IRCC study permit forms. It started as Team AKCSE's UVEC 2025 hackathon project (Paul, Jun, Katy, Yoon). This is the v1 rebuild.
+Visable is a Chrome extension that helps international students fill in Canada's IRCC study permit forms. Ideation started from ABLERun's Seoul University AI Startup Bootcamp as team Taebong-ro AI (Sungmin Kim, Kyungjun Lee, Intaek Park, Sungmin Kim2, and Minjae Kim) and built as Team AKCSE's UVEC 2025 hackathon project (Paul Kim, Jun Lee, Katy Kim, Yoon Kim). This is the v1 rebuild.
 
 On IRCC pages it gives students:
 
